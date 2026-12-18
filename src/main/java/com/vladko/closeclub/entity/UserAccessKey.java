@@ -1,8 +1,7 @@
 package com.vladko.closeclub.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.OffsetDateTime;
@@ -12,6 +11,9 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "user_access_keys")
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class UserAccessKey {
     @Id
     @Column(name = "qr_code", nullable = false)
