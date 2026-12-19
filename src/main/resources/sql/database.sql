@@ -19,6 +19,4 @@ VALUES ('Иван'),
 INSERT INTO user_access_keys(qr_code, id_user)
 SELECT gen_random_uuid(), id
 FROM users;
-INSERT INTO user_access_keys(qr_code, id_user, is_active)
-VALUES
-(gen_random_uuid(), 6, FALSE);
+

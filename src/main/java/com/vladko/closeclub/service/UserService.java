@@ -9,22 +9,21 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
-    private final UserRepository repositoryUser;
+    private final UserRepository userRepository;
     private final UserAccessKeyService accessKeyService;
 
     public UserService(UserRepository repositoryUser, UserAccessKeyService accessKeyService) {
-        this.repositoryUser = repositoryUser;
+        this.userRepository = repositoryUser;
         this.accessKeyService = accessKeyService;
 
     }
 
     @Transactional(readOnly = true)
     public AllUsersResponseDTO getAllUsers() {
-        List<User> allUsers = repositoryUser.findAll();
+        List<User> allUsers = userRepository.findAll();
         List<UserResponseDTO> response = new ArrayList<>();
         for (User user : allUsers){
             response.add(userToUserResponseDTO(user));
@@ -35,38 +34,30 @@ public class UserService {
     @Transactional
     public UserWithQRResponseDTO saveUser(CreateUserDTO createUserDTO) {
         User createUser = createUserDTOtoUser(createUserDTO);
-        User responseUser = repositoryUser.save(createUser);
-        QRCodeResponseDTO responseDTO = accessKeyService.createQrCode(responseUser);
+        User responseUser = userRepository.save(createUser);
+        QRCodeResponseDTO responseDTO = accessKeyService.issueQrCode(responseUser);
         return new UserWithQRResponseDTO(responseUser.getId(), responseUser.getName(), responseDTO.qrcode());
     }
 
     @Transactional
     public void deleteUser(Integer id) {
-        if (!repositoryUser.existsById(id)) {
+        if (!userRepository.existsById(id)) {
             throw new NotFoundException("Пользователя с id: " + id + " не нашлось");
         }
-        repositoryUser.deleteById(id);
+        userRepository.deleteById(id);
     }
 
     @Transactional
     public UserResponseDTO updateUser(UpdateUserDTO updateUserDTO, Integer id) {
-        Optional<User> user = repositoryUser.findById(id);
-        if (user.isEmpty()) {
-            throw new NotFoundException("Пользователя с id: " + id + " не нашлось");
-        }
-        User responseUser = user.get();
+        User responseUser =  userRepository.findById(id).orElseThrow(() -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
         responseUser.setName(updateUserDTO.name());
         return userToUserResponseDTO(responseUser);
     }
 
     @Transactional(readOnly = true)
     public UserResponseDTO findUser(Integer id) {
-        Optional<User> user = repositoryUser.findById(id);
-        if (user.isEmpty()) {
-            throw new NotFoundException("Пользователя с id: " + id + " не нашлось");
-        }
-        User responseUser = user.get();
-        return userToUserResponseDTO(responseUser);
+        User user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
+        return userToUserResponseDTO(user);
     }
 
     private User createUserDTOtoUser(CreateUserDTO createUserDTO) {

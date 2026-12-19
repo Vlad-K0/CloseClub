@@ -1,7 +1,6 @@
 package com.vladko.closeclub.controller;
 
 import com.vladko.closeclub.dto.*;
-import com.vladko.closeclub.exception.NotFoundException;
 import com.vladko.closeclub.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -32,8 +31,9 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
         service.deleteUser(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
@@ -46,12 +46,6 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> findUser(@PathVariable Integer id){
         UserResponseDTO body = service.findUser(id);
         return ResponseEntity.status(HttpStatus.OK).body(body);
-    }
-
-    @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex){
-        ErrorResponse body = new ErrorResponse(ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
