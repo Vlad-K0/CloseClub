@@ -1,14 +1,17 @@
 package com.vladko.closeclub.service;
 
-import com.vladko.closeclub.dto.*;
+import com.vladko.closeclub.dto.AllUsersResponseDTO;
+import com.vladko.closeclub.dto.CreateUserDTO;
+import com.vladko.closeclub.dto.QRCodeResponseDTO;
+import com.vladko.closeclub.dto.UpdateUserDTO;
+import com.vladko.closeclub.dto.UserResponseDTO;
 import com.vladko.closeclub.entity.User;
 import com.vladko.closeclub.exception.NotFoundException;
 import com.vladko.closeclub.repository.UserRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
@@ -18,25 +21,24 @@ public class UserService {
     public UserService(UserRepository repositoryUser, UserAccessKeyService accessKeyService) {
         this.userRepository = repositoryUser;
         this.accessKeyService = accessKeyService;
-
     }
 
     @Transactional(readOnly = true)
     public AllUsersResponseDTO getAllUsers() {
-        List<User> allUsers = userRepository.findAll();
+        List<User> allUsers = userRepository.getAllUsers();
         List<UserResponseDTO> response = new ArrayList<>();
-        for (User user : allUsers){
+        for (User user : allUsers) {
             response.add(userToUserResponseDTO(user));
         }
         return new AllUsersResponseDTO(response);
     }
 
     @Transactional
-    public UserWithQRResponseDTO saveUser(CreateUserDTO createUserDTO) {
+    public UserResponseDTO saveUser(CreateUserDTO createUserDTO) {
         User createUser = createUserDTOtoUser(createUserDTO);
         User responseUser = userRepository.save(createUser);
-        QRCodeResponseDTO responseDTO = accessKeyService.issueQrCode(responseUser);
-        return new UserWithQRResponseDTO(responseUser.getId(), responseUser.getName(), responseDTO.qrcode());
+        accessKeyService.issueQrCode(responseUser);
+        return userToUserResponseDTO(responseUser);
     }
 
     @Transactional
@@ -49,14 +51,18 @@ public class UserService {
 
     @Transactional
     public UserResponseDTO updateUser(UpdateUserDTO updateUserDTO, Integer id) {
-        User responseUser =  userRepository.findById(id).orElseThrow(() -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
+        User responseUser =
+                userRepository.findById(id).orElseThrow(
+                        () -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
         responseUser.setName(updateUserDTO.name());
         return userToUserResponseDTO(responseUser);
     }
 
     @Transactional(readOnly = true)
     public UserResponseDTO findUser(Integer id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
+        User user =
+                userRepository.findById(id).orElseThrow(
+                        () -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
         return userToUserResponseDTO(user);
     }
 

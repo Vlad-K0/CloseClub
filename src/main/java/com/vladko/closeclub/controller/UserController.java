@@ -1,13 +1,21 @@
 package com.vladko.closeclub.controller;
 
-import com.vladko.closeclub.dto.*;
+import com.vladko.closeclub.dto.AllUsersResponseDTO;
+import com.vladko.closeclub.dto.CreateUserDTO;
+import com.vladko.closeclub.dto.UpdateUserDTO;
+import com.vladko.closeclub.dto.UserResponseDTO;
 import com.vladko.closeclub.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("api/users")
@@ -19,14 +27,15 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<AllUsersResponseDTO> getAllUsers(){
+    public ResponseEntity<AllUsersResponseDTO> getAllUsers() {
         AllUsersResponseDTO body = service.getAllUsers();
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 
     @PostMapping
-    public ResponseEntity<UserWithQRResponseDTO> createUser(@Valid @RequestBody CreateUserDTO createUserDTO) {
-        UserWithQRResponseDTO body = service.saveUser(createUserDTO);
+    public ResponseEntity<UserResponseDTO> createUser(
+            @Valid @RequestBody CreateUserDTO createUserDTO) {
+        UserResponseDTO body = service.saveUser(createUserDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
@@ -37,24 +46,17 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UpdateUserDTO updateUserDTO, @PathVariable Integer id){
+    public ResponseEntity<UserResponseDTO> updateUser(
+            @Valid @RequestBody UpdateUserDTO updateUserDTO, @PathVariable Integer id) {
         UserResponseDTO body = service.updateUser(updateUserDTO, id);
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> findUser(@PathVariable Integer id){
+    public ResponseEntity<UserResponseDTO> findUser(@PathVariable Integer id) {
         UserResponseDTO body = service.findUser(id);
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
-        pd.setTitle("Invalid request");
-        ex.getFieldErrors().forEach(fe ->
-                pd.setProperty(fe.getField(), fe.getDefaultMessage()));
-        return pd;
-    }
 
 }

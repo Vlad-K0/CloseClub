@@ -1,7 +1,6 @@
 package com.vladko.closeclub.service;
 
 import com.vladko.closeclub.dto.CheckInResponseDTO;
-import com.vladko.closeclub.dto.DeleteAccessKeyRequestDTO;
 import com.vladko.closeclub.dto.QRCodeResponseDTO;
 import com.vladko.closeclub.dto.UpdateUserAccessKeyDTO;
 import com.vladko.closeclub.entity.User;
@@ -10,11 +9,11 @@ import com.vladko.closeclub.exception.NotFoundException;
 import com.vladko.closeclub.exception.UserAccessDeniedException;
 import com.vladko.closeclub.repository.UserAccessKeyRepository;
 import com.vladko.closeclub.repository.UserRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserAccessKeyService {
@@ -27,13 +26,14 @@ public class UserAccessKeyService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public QRCodeResponseDTO issueQrCode(User user) {
         List<UserAccessKey> activeKeys = userAccessKeyRepository.getUserActiveKeys(user.getId());
         activeKeys.forEach(key -> key.setIsActive(false));
 
         UserAccessKey newQrCode = UserAccessKey.builder()
                 .id(UUID.randomUUID())
-                .idUser(user)
+                .user(user)
                 .isActive(true)
                 .createdAt(OffsetDateTime.now())
                 .build();
@@ -49,7 +49,9 @@ public class UserAccessKeyService {
 
     @Transactional
     public QRCodeResponseDTO createNewCode(Integer id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
+        User user =
+                userRepository.findById(id).orElseThrow(
+                        () -> new NotFoundException("Пользователя с id: " + id + " не нашлось"));
         return issueQrCode(user);
     }
 
@@ -62,24 +64,22 @@ public class UserAccessKeyService {
         List<UserAccessKey> activeKeys = userAccessKeyRepository.getUserActiveKeys(id);
 
         if (activeKeys.isEmpty()) {
-            throw new NotFoundException("Активного ключа у пользователя с id: " + id + " не нашлось");
+            throw new NotFoundException(
+                    "Активного ключа у пользователя с id: " + id + " не нашлось");
         }
 
         UserAccessKey latestKey = activeKeys.get(0);
-
-        for (int i = 1; i < activeKeys.size(); i++) {
-            activeKeys.get(i).setIsActive(false);
-        }
 
         return keyToResponseDTO(latestKey);
     }
 
     @Transactional
-    public QRCodeResponseDTO updateUserQrCode(UpdateUserAccessKeyDTO updateKey) {
-        UserAccessKey targetKey = userAccessKeyRepository.findById(UUID.fromString(updateKey.uuid()))
-                .orElseThrow(() -> new NotFoundException("Ключа с таким UUID: " + updateKey.uuid() + " не нашлось"));
+    public QRCodeResponseDTO updateUserQrCode(UpdateUserAccessKeyDTO updateKey, UUID uuid) {
+        UserAccessKey targetKey =
+                userAccessKeyRepository.findById(uuid).orElseThrow(
+                        () -> new NotFoundException(
+                                "Ключа с таким UUID: " + uuid + " не нашлось"));
 
-        targetKey.setIsActive(updateKey.isActive());
         targetKey.setCreatedAt(updateKey.createdAt());
 
         return keyToResponseDTO(targetKey);
@@ -87,22 +87,22 @@ public class UserAccessKeyService {
 
     @Transactional
     public CheckInResponseDTO checkIn(UUID uuid) {
-        UserAccessKey targetKey = userAccessKeyRepository.findById(uuid)
-                .orElseThrow(() -> new NotFoundException("Ключа с таким UUID: " + uuid + " не нашлось"));
-        if (!targetKey.getIsActive()){
+        UserAccessKey targetKey =
+                userAccessKeyRepository.findById(uuid).orElseThrow(
+                        () -> new NotFoundException("Ключа с таким UUID: " + uuid + " не нашлось"));
+        if (!targetKey.getIsActive()) {
             throw new UserAccessDeniedException("Доступ для QR кода: " + uuid + " запрещен");
         }
-        User user = targetKey.getIdUser();
+        User user = targetKey.getUser();
         QRCodeResponseDTO newCode = issueQrCode(user);
         return new CheckInResponseDTO(user.getName(), newCode.qrcode());
     }
 
     @Transactional
-    public void deleteQrCode(DeleteAccessKeyRequestDTO request) {
-        UUID id = UUID.fromString(request.uuid());
-        if(!userAccessKeyRepository.existsById(id)){
-            throw new NotFoundException("Ключа с таким UUID: " + request.uuid() + " не нашлось");
+    public void deleteQrCode(UUID uuid) {
+        if (!userAccessKeyRepository.existsById(uuid)) {
+            throw new NotFoundException("Ключа с таким UUID: " + uuid + " не нашлось");
         }
-        userAccessKeyRepository.deleteById(id);
+        userAccessKeyRepository.deleteById(uuid);
     }
 }
