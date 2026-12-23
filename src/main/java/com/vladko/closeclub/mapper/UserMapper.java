@@ -5,11 +5,13 @@ import com.vladko.closeclub.dto.UpdateUserDTO;
 import com.vladko.closeclub.dto.UserResponseDTO;
 import com.vladko.closeclub.entity.User;
 import java.util.List;
+
+import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring", uses = UserAccessKeyMapper.class)
+@Mapper(componentModel = "spring", uses = UserAccessKeyMapper.class, injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface UserMapper {
 
     UserResponseDTO toDto(User user);

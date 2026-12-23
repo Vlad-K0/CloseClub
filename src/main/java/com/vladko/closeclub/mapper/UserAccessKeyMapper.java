@@ -4,10 +4,11 @@ import com.vladko.closeclub.dto.CheckInResponseDTO;
 import com.vladko.closeclub.dto.QRCodeResponseDTO;
 import com.vladko.closeclub.entity.User;
 import com.vladko.closeclub.entity.UserAccessKey;
+import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface UserAccessKeyMapper {
 
     @Mapping(source = "id", target = "qrcode")
