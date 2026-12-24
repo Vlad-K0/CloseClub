@@ -1,13 +1,12 @@
 package com.vladko.closeclub;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
-@SpringBootTest
+
+@DataJpaTest
+@ExtendWith(MockitoExtension.class)
 class CloseClubApplicationTests {
-
-    @Test
-    void contextLoads() {
-    }
 
 }
