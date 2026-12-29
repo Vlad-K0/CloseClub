@@ -6,15 +6,15 @@ import com.vladko.closeclub.dto.UpdateUserDTO;
 import com.vladko.closeclub.dto.UserResponseDTO;
 import com.vladko.closeclub.entity.User;
 import com.vladko.closeclub.exception.NotFoundException;
-import com.vladko.closeclub.mapper.UserAccessKeyMapper;
 import com.vladko.closeclub.mapper.UserAccessKeyMapperImpl;
 import com.vladko.closeclub.mapper.UserMapper;
 import com.vladko.closeclub.mapper.UserMapperImpl;
 import com.vladko.closeclub.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
@@ -33,10 +33,11 @@ public class UserServiceTests {
     @Mock
     UserRepository repository;
 
-    UserService service;
+    @Spy
+    UserMapper mapper = new UserMapperImpl(new UserAccessKeyMapperImpl());
 
-    private final UserAccessKeyMapper userAccessKeyMapper = new UserAccessKeyMapperImpl();
-    private final UserMapper userMapper = new UserMapperImpl(userAccessKeyMapper);
+    @InjectMocks
+    UserService service;
 
     private User user(int id, String name) {
         return User.builder()
@@ -47,11 +48,6 @@ public class UserServiceTests {
 
     User ivan   = user(1, "Иван");
     User galina = user(2, "Галина");
-
-    @BeforeEach
-    void initService(){
-        service = new UserService(repository, accessKeyService, userMapper);
-    }
 
     @Test
     void getAllUsersTest(){

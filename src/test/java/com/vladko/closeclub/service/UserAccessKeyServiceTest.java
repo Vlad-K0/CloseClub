@@ -10,11 +10,12 @@ import com.vladko.closeclub.mapper.UserAccessKeyMapper;
 import com.vladko.closeclub.mapper.UserAccessKeyMapperImpl;
 import com.vladko.closeclub.repository.UserAccessKeyRepository;
 import com.vladko.closeclub.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.OffsetDateTime;
@@ -37,8 +38,10 @@ public class UserAccessKeyServiceTest {
     @Mock
     UserRepository userRepository;
 
-    private final UserAccessKeyMapper userAccessKeyMapper = new UserAccessKeyMapperImpl();
+    @Spy
+    UserAccessKeyMapper mapper = new UserAccessKeyMapperImpl();
 
+    @InjectMocks
     UserAccessKeyService service;
 
     private UserAccessKey key(UUID uuid, User owner, boolean active) {
@@ -58,13 +61,7 @@ public class UserAccessKeyServiceTest {
 
     UserAccessKey ivanActiveKey = key(IVAN_KEY_ACTIVE, ivan, true);
     UserAccessKey ivanNewActiveKey = key(IVAN_KEY_ACTIVE_NEW, ivan, true);
-    UserAccessKey ivanOldKey    = key(IVAN_KEY_OLD, ivan, false);
-
-
-    @BeforeEach
-    void initService() {
-        service = new UserAccessKeyService(accessKeyRepository, userRepository, userAccessKeyMapper);
-    }
+    UserAccessKey ivanOldKey = key(IVAN_KEY_OLD, ivan, false);
 
     @Test
     void issueQrCodeTest() {
