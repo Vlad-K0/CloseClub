@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# локальные настройки БД
+src/main/resources/application.yml
